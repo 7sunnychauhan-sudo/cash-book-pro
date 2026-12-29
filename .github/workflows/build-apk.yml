@@ -137,10 +137,12 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.1
-          name: Cash Book Pro v1.0.1 (New App Icon)
+          tag_name: v1.0.2
+          name: Cash Book Pro v1.0.2
           body: |
-            Offline-first **Cash Book Pro** (`com.sunny.cashbookpro`) Android APK with custom **Rupee Ledger** app icon.
+            Offline-first **Cash Book Pro** (`com.sunny.cashbookpro`) Android APK.
+            - Removed the top Net Balance summary card for a cleaner, more compact home screen.
+            - Includes custom **Rupee Ledger** app icon.
             - Direct download: `Cash-Book-Pro-debug.apk`
             - Built automatically via GitHub Actions (run #${{ github.run_number }}).
           files: artifacts/Cash-Book-Pro-debug.apk

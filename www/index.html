@@ -104,7 +104,7 @@
     /* Header */
     .app-header {
       background: var(--surface);
-      padding: calc(12px + var(--safe-top)) 16px 14px;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
       border-bottom: 1px solid var(--border);
       position: relative;
       z-index: 20;
@@ -114,7 +114,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 0;
     }
 
     @media (min-width: 480px) {
@@ -1709,42 +1709,6 @@
           </button>
         </div>
       </div>
-
-      <!-- Summary Card -->
-      <section class="summary-card" aria-label="Cash summary">
-        <div class="summary-top">
-          <div>
-            <div class="summary-label-row">
-              <span>Net Balance</span>
-              <span class="filter-pill hidden" id="summaryFilterPill">Filtered</span>
-            </div>
-            <div class="net-balance zero tabular" id="summaryNetBalance">₹0</div>
-          </div>
-          <div class="entry-count-chip tabular" id="summaryEntryCount">0 Entries</div>
-        </div>
-        <div class="summary-grid">
-          <div class="stat-box in">
-            <div class="stat-label">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="17" y1="7" x2="7" y2="17"></line>
-                <polyline points="17 17 7 17 7 7"></polyline>
-              </svg>
-              Total Cash In
-            </div>
-            <div class="stat-val tabular" id="summaryCashIn">+₹0</div>
-          </div>
-          <div class="stat-box out">
-            <div class="stat-label">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
-              </svg>
-              Total Cash Out
-            </div>
-            <div class="stat-val tabular" id="summaryCashOut">−₹0</div>
-          </div>
-        </div>
-      </section>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -2114,11 +2078,6 @@
       const els = {
         openBackupBtn: $('openBackupBtn'),
         headerWaShareBtn: $('headerWaShareBtn'),
-        summaryFilterPill: $('summaryFilterPill'),
-        summaryNetBalance: $('summaryNetBalance'),
-        summaryEntryCount: $('summaryEntryCount'),
-        summaryCashIn: $('summaryCashIn'),
-        summaryCashOut: $('summaryCashOut'),
 
         searchInput: $('searchInput'),
         clearSearchBtn: $('clearSearchBtn'),
@@ -2538,26 +2497,6 @@
       function renderAll() {
         const filtered = getFilteredEntries();
         const isFiltered = Boolean(state.searchQuery.trim() || state.filterDate || state.filterPartyKey);
-        const summaryTotals = computeTotals(isFiltered ? filtered : state.entries);
-
-        // Summary
-        els.summaryFilterPill.classList.toggle('hidden', !isFiltered);
-        els.summaryEntryCount.textContent = `${summaryTotals.count} ${summaryTotals.count === 1 ? 'Entry' : 'Entries'}`;
-
-        els.summaryNetBalance.classList.remove('positive', 'negative', 'zero');
-        if (summaryTotals.netPaise > 0) {
-          els.summaryNetBalance.classList.add('positive');
-          els.summaryNetBalance.textContent = formatRupees(summaryTotals.net);
-        } else if (summaryTotals.netPaise < 0) {
-          els.summaryNetBalance.classList.add('negative');
-          els.summaryNetBalance.textContent = '−' + formatRupees(Math.abs(summaryTotals.net));
-        } else {
-          els.summaryNetBalance.classList.add('zero');
-          els.summaryNetBalance.textContent = '₹0';
-        }
-
-        els.summaryCashIn.textContent = '+' + formatRupees(summaryTotals.totalIn);
-        els.summaryCashOut.textContent = '−' + formatRupees(summaryTotals.totalOut);
 
         // Filter UI
         els.clearSearchBtn.classList.toggle('visible', state.searchQuery.length > 0);
