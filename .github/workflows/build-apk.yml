@@ -65,6 +65,17 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Apply custom Cash Book Pro app icons
+        run: |
+          if [ -d "android-icons/res" ]; then
+            rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
+            rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+            rm -f android/app/src/main/res/mipmap-*/ic_launcher*.png
+            cp -rf android-icons/res/* android/app/src/main/res/
+            echo "Applied custom Cash Book Pro Android launcher icons"
+            ls -la android/app/src/main/res/mipmap-xxxhdpi/ android/app/src/main/res/values/ic_launcher_background.xml
+          fi
+
       - name: Configure AndroidManifest.xml for safe storage exports
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -126,10 +137,10 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: Cash Book Pro v1.0.0
+          tag_name: v1.0.1
+          name: Cash Book Pro v1.0.1 (New App Icon)
           body: |
-            Offline-first **Cash Book Pro** (`com.sunny.cashbookpro`) Android APK.
+            Offline-first **Cash Book Pro** (`com.sunny.cashbookpro`) Android APK with custom **Rupee Ledger** app icon.
             - Direct download: `Cash-Book-Pro-debug.apk`
             - Built automatically via GitHub Actions (run #${{ github.run_number }}).
           files: artifacts/Cash-Book-Pro-debug.apk
