@@ -1,0 +1,129 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build Cash Book Pro Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install npm dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Add Android platform & sync Capacitor
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Configure AndroidManifest.xml for safe storage exports
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            python3 - <<'EOF'
+          from pathlib import Path
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest_path.read_text(encoding="utf-8")
+          changed = False
+
+          if "requestLegacyExternalStorage" not in content and "<application" in content:
+              content = content.replace(
+                  "<application",
+                  '<application\n        android:requestLegacyExternalStorage="true"',
+                  1,
+              )
+              changed = True
+
+          perms = []
+          if "WRITE_EXTERNAL_STORAGE" not in content:
+              perms.append('    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />')
+          if "READ_EXTERNAL_STORAGE" not in content:
+              perms.append('    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />')
+          if perms:
+              target = "</manifest>"
+              content = content.replace(target, "\n" + "\n".join(perms) + "\n" + target)
+              changed = True
+
+          if changed:
+              manifest_path.write_text(content, encoding="utf-8")
+              print("Updated AndroidManifest.xml for Android 9-15+ storage exports")
+          else:
+              print("AndroidManifest.xml already configured")
+          EOF
+          fi
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/debug/app-debug.apk artifacts/Cash-Book-Pro-debug.apk
+          ls -lh artifacts/Cash-Book-Pro-debug.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cash-Book-Pro-debug-apk
+          path: artifacts/Cash-Book-Pro-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish Direct Download Release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: Cash Book Pro v1.0.0
+          body: |
+            Offline-first **Cash Book Pro** (`com.sunny.cashbookpro`) Android APK.
+            - Direct download: `Cash-Book-Pro-debug.apk`
+            - Built automatically via GitHub Actions (run #${{ github.run_number }}).
+          files: artifacts/Cash-Book-Pro-debug.apk
+          make_latest: 'true'

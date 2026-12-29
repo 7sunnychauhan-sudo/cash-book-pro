@@ -1,0 +1,15 @@
+{
+  "appId": "com.sunny.cashbookpro",
+  "appName": "Cash Book Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#F3F5F8",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

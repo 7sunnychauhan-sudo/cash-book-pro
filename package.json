@@ -1,0 +1,23 @@
+{
+  "name": "cash-book-pro",
+  "version": "1.0.0",
+  "description": "Offline-first Cash Book Pro Android app built with HTML, CSS, vanilla JavaScript, and Capacitor",
+  "private": true,
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "build:apk": "npx cap sync android && cd android && ./gradlew assembleDebug --no-daemon"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
